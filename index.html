@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Менеджер по продажам - Конструктор</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --accent: #8b5cf6;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #0f0f23;
+            --bg-card: #1a1b3a;
+            --bg-light: #ffffff;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #2d2d54;
+            --border-light: #e2e8f0;
+            --shadow: 0 25px 50px rgba(139, 92, 246, 0.15);
+            --shadow-lg: 0 35px 60px rgba(139, 92, 246, 0.2);
+            --radius: 20px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            background-image: 
+                radial-gradient(at 40% 20%, hsla(252, 76%, 20%, 0.3) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, hsla(252, 76%, 25%, 0.3) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, hsla(252, 76%, 15%, 0.3) 0px, transparent 50%);
+            min-height: 100vh;
+            line-height: 1.6;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        .emoji-accent {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #8b5cf6 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-emoji {
+            font-size: 2.5rem;
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            resize: vertical;
+        }
+
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-textarea {
+            min-height: 8rem;
+            line-height: 1.6;
+        }
+
+        .faq-item, .stage, .task {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .faq-item:hover, .stage:hover, .task:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .faq-header, .stage-header, .task-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .faq-number, .stage-number, .task-number {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .stage-number {
+            width: 3.5rem;
+            height: 3.5rem;
+            font-size: 1.2rem;
+        }
+
+        .faq-title, .stage-title, .task-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .stage-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .faq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            padding: 1.25rem 3rem;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            width: 2.5rem;
+            height: 2.5rem;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 0.9rem;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .stage {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .add-section {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .output-card {
+            background: var(--bg-card);
+            border: 2px solid var(--success);
+            margin-top: 3rem;
+        }
+
+        .output-content {
+            background: #0a0a0a;
+            color: #f1f5f9;
+            padding: 2rem;
+            border-radius: var(--radius-sm);
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            max-height: 30rem;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 4rem 0;
+            position: relative;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 2rem 1rem;
+            }
+            
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+            
+            .faq-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            
+            .faq-header, .stage-header, .task-header {
+                flex-wrap: wrap;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card, .stage, .task, .faq-item {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .output-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .output-content::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 4px;
+        }
+
+        .output-content::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .output-content::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <span class="emoji-accent">🤖</span>
+        <h1>AI for next-gen sales</h1>
+        <p>From lead to booking — automate sales with AI agents. Create your personalized AI assistant that chats, qualifies, and books across all channels.</p>
+    </div>
+
+    <div class="container">
+        <div class="cards-grid">
+            <!-- Информация об AI-менеджере -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-emoji">🎯</div>
+                    <div>
+                        <h2 class="card-title">AI Agent Setup</h2>
+                        <p class="card-description">Define your AI assistant's role and business context</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">AI Role</label>
+                    <textarea class="form-textarea" id="aiRole" placeholder="Describe your AI's role in sales and customer interaction..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Business Info</label>
+                    <textarea class="form-textarea" id="businessInfo" placeholder="Provide essential information about your business, products, and services..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Knowledge Base (FAQ)</label>
+                    <div class="faq-container" id="faqContainer">
+                        <!-- FAQ items будут добавляться динамически -->
+                    </div>
+                    <div class="add-section">
+                        <button class="btn btn-secondary" id="addFaqBtn">
+                            ➕ Add FAQ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Этапы -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-emoji">📋</div>
+                    <div>
+                        <h2 class="card-title">Sales Flow Script</h2>
+                        <p class="card-description">Create conversation stages and tasks for each step</p>
+                    </div>
+                </div>
+                
+                <div class="stages-container" id="stagesContainer">
+                    <!-- Этапы будут добавляться динамически -->
+                </div>
+                
+                <div class="add-section">
+                    <button class="btn btn-primary" id="addStageBtn">
+                        ➕ Add Stage
+                    </button>
+                </div>
+            </div>
+
+            <!-- Followups -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-emoji">🔄</div>
+                    <div>
+                        <h2 class="card-title">Smart Followups</h2>
+                        <p class="card-description">Set up automated responses and reminders</p>
+                    </div>
+                </div>
+                
+                <div class="followups-container" id="followupsContainer">
+                    <!-- Followups будут добавляться динамически -->
+                </div>
+                
+                <div class="add-section">
+                    <button class="btn btn-secondary" id="addFollowupBtn">
+                        ➕ Add Followup
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Генерация -->
+        <div class="cta-section">
+            <span class="emoji-accent">🚀</span>
+            <button class="btn btn-success pulse" id="generateBtn">
+                Generate AI Sales Script
+            </button>
+        </div>
+
+        <!-- Результат -->
+        <div class="card output-card" id="outputSection" style="display: none;">
+            <div class="card-header">
+                <div class="card-emoji">📄</div>
+                <div>
+                    <h2 class="card-title">Ready for Google Sheets</h2>
+                    <p class="card-description">Your AI sales script is ready to deploy</p>
+                </div>
+            </div>
+            <div class="output-content" id="outputContent"></div>
+            <div style="margin-top: 1.5rem; text-align: center;">
+                <button class="btn btn-success" id="copyBtn">
+                    📋 Copy to Clipboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let stageCounter = 0;
+        let followupCounter = 0;
+        let faqCounter = 0;
+
+        // Функции для FAQ
+        function addFAQ() {
+            faqCounter++;
+            const faqContainer = document.getElementById('faqContainer');
+            
+            const faqDiv = document.createElement('div');
+            faqDiv.className = 'faq-item';
+            faqDiv.id = `faq-${faqCounter}`;
+            
+            faqDiv.innerHTML = `
+                <div class="faq-header">
+                    <div class="faq-number">${faqCounter}</div>
+                    <div class="faq-title">FAQ ${faqCounter}</div>
+                    <button class="btn btn-danger" data-faq-id="${faqCounter}">✕</button>
+                </div>
+                <div class="faq-grid">
+                    <div class="form-group">
+                        <label class="form-label">Question</label>
+                        <textarea class="form-textarea" id="faqQuestion-${faqCounter}" placeholder="Enter a frequently asked question..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Answer</label>
+                        <textarea class="form-textarea" id="faqAnswer-${faqCounter}" placeholder="Provide a detailed answer..."></textarea>
+                    </div>
+                </div>
+            `;
+            
+            faqContainer.appendChild(faqDiv);
+
+            // Добавляем обработчик событий для кнопки удаления
+            const deleteBtn = faqDiv.querySelector('.btn-danger');
+            deleteBtn.addEventListener('click', function() {
+                deleteFAQ(this.getAttribute('data-faq-id'));
+            });
+        }
+
+        function deleteFAQ(faqId) {
+            const faqElement = document.getElementById(`faq-${faqId}`);
+            if (faqElement) {
+                faqElement.remove();
+            }
+        }
+
+        // Функции для этапов
+        function addStage() {
+            stageCounter++;
+            const stagesContainer = document.getElementById('stagesContainer');
+            
+            const stageDiv = document.createElement('div');
+            stageDiv.className = 'stage';
+            stageDiv.id = `stage-${stageCounter}`;
+            
+            stageDiv.innerHTML = `
+                <div class="stage-header">
+                    <div class="stage-number">${stageCounter}</div>
+                    <div class="stage-title">STAGE ${stageCounter}</div>
+                    <button class="btn btn-danger" data-stage-id="${stageCounter}">✕</button>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Stage Name</label>
+                    <input type="text" class="form-input" id="stageName-${stageCounter}" placeholder="e.g., INITIAL CONTACT">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Stage Criteria</label>
+                    <textarea class="form-textarea" id="stageCriteria-${stageCounter}" placeholder="Describe when this stage should activate..."></textarea>
+                </div>
+                
+                <div class="tasks-container" id="tasksContainer-${stageCounter}">
+                    <!-- Задачи будут добавляться здесь -->
+                </div>
+                
+                <div class="add-section">
+                    <button class="btn btn-secondary" data-stage-id="${stageCounter}">
+                        ➕ Add Task
+                    </button>
+                </div>
+            `;
+            
+            stagesContainer.appendChild(stageDiv);
+
+            // Добавляем обработчики событий
+            const deleteStageBtn = stageDiv.querySelector('.stage-header .btn-danger');
+            deleteStageBtn.addEventListener('click', function() {
+                deleteStage(this.getAttribute('data-stage-id'));
+            });
+
+            const addTaskBtn = stageDiv.querySelector('.add-section .btn-secondary');
+            addTaskBtn.addEventListener('click', function() {
+                addTask(this.getAttribute('data-stage-id'));
+            });
+        }
+
+        function deleteStage(stageId) {
+            const stageElement = document.getElementById(`stage-${stageId}`);
+            if (stageElement) {
+                stageElement.remove();
+            }
+        }
+
+        function addTask(stageId) {
+            const tasksContainer = document.getElementById(`tasksContainer-${stageId}`);
+            const taskCount = tasksContainer.children.length + 1;
+            
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task';
+            taskDiv.id = `task-${stageId}-${taskCount}`;
+            
+            taskDiv.innerHTML = `
+                <div class="task-header">
+                    <div class="task-number">${taskCount}</div>
+                    <div class="task-title">TASK ${taskCount}</div>
+                    <button class="btn btn-danger" data-stage-id="${stageId}" data-task-id="${taskCount}">✕</button>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Task Criteria</label>
+                    <textarea class="form-textarea" id="taskCriteria-${stageId}-${taskCount}" placeholder="Conditions for this task to execute..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Task Action</label>
+                    <textarea class="form-textarea" id="taskValue-${stageId}-${taskCount}" placeholder="What should the AI do..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Approved Phrases (Optional)</label>
+                    <textarea class="form-textarea" id="taskPhrases-${stageId}-${taskCount}" placeholder="Pre-approved messages for this task..."></textarea>
+                </div>
+            `;
+            
+            tasksContainer.appendChild(taskDiv);
+
+            // Добавляем обработчик событий для кнопки удаления задачи
+            const deleteTaskBtn = taskDiv.querySelector('.btn-danger');
+            deleteTaskBtn.addEventListener('click', function() {
+                deleteTask(this.getAttribute('data-stage-id'), this.getAttribute('data-task-id'));
+            });
+        }
+
+        function deleteTask(stageId, taskId) {
+            const taskElement = document.getElementById(`task-${stageId}-${taskId}`);
+            if (taskElement) {
+                taskElement.remove();
+            }
+        }
+
+        // Функции для followups
+        function addFollowup() {
+            followupCounter++;
+            const followupsContainer = document.getElementById('followupsContainer');
+            
+            const followupDiv = document.createElement('div');
+            followupDiv.className = 'task';
+            followupDiv.id = `followup-${followupCounter}`;
+            
+            followupDiv.innerHTML = `
+                <div class="task-header">
+                    <div class="task-number">F${followupCounter}</div>
+                    <div class="task-title">FOLLOWUP ${followupCounter}</div>
+                    <button class="btn btn-danger" data-followup-id="${followupCounter}">✕</button>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Followup Criteria</label>
+                    <textarea class="form-textarea" id="followupCriteria-${followupCounter}" placeholder="When should this followup trigger..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Followup Action</label>
+                    <textarea class="form-textarea" id="followupValue-${followupCounter}" placeholder="What should the AI do..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Approved Phrases (Optional)</label>
+                    <textarea class="form-textarea" id="followupPhrases-${followupCounter}" placeholder="Pre-approved messages for followups..."></textarea>
+                </div>
+            `;
+            
+            followupsContainer.appendChild(followupDiv);
+
+            // Добавляем обработчик событий для кнопки удаления
+            const deleteBtn = followupDiv.querySelector('.btn-danger');
+            deleteBtn.addEventListener('click', function() {
+                deleteFollowup(this.getAttribute('data-followup-id'));
+            });
+        }
+
+        function deleteFollowup(followupId) {
+            const followupElement = document.getElementById(`followup-${followupId}`);
+            if (followupElement) {
+                followupElement.remove();
+            }
+        }
+
+        // Функция генерации шаблона
+        function generateTemplate() {
+            let template = "ТЗ ДЛЯ ПРОЕКТИРОВАНИЯ ИИ-МЕНЕДЖЕРА ПО ПРОДАЖАМ\n\n";
+            
+            // Информация об AI-менеджере
+            template += "ИНФОРМАЦИЯ ОБ AI-МЕНЕДЖЕРЕ\n\n";
+            template += "AI Role\n";
+            template += document.getElementById('aiRole').value + "\n\n";
+            template += "Business info\n";
+            template += document.getElementById('businessInfo').value + "\n\n";
+            template += "FAQ\n";
+            
+            // FAQ
+            const faqItems = document.querySelectorAll('.faq-item');
+            faqItems.forEach((item, index) => {
+                const faqId = item.id.split('-')[1];
+                const question = document.getElementById(`faqQuestion-${faqId}`)?.value || '';
+                const answer = document.getElementById(`faqAnswer-${faqId}`)?.value || '';
+                
+                if (question && answer) {
+                    template += `Q: ${question}\nA: ${answer}\n\n`;
+                }
+            });
+            
+            template += "\nСКРИПТ ПОВЕДЕНИЯ AI-МЕНЕДЖЕРА\n\n";
+            template += "ВАЖНО! Количество STAGE и TASK может быть неограниченное число;\n\n";
+            
+            // Этапы
+            const stages = document.querySelectorAll('.stage');
+            stages.forEach((stage, index) => {
+                const stageId = stage.id.split('-')[1];
+                const stageName = document.getElementById(`stageName-${stageId}`)?.value || `ЭТАП ${index + 1}`;
+                const stageCriteria = document.getElementById(`stageCriteria-${stageId}`)?.value || '';
+                
+                template += `STAGE ${index + 1} – ${stageName.toUpperCase()}\n`;
+                template += `Stage_criteria: ${stageCriteria}\n`;
+                
+                // Задачи этапа
+                const tasks = stage.querySelectorAll('.task');
+                tasks.forEach((task, taskIndex) => {
+                    const taskId = task.id.split('-')[2];
+                    const taskCriteria = document.getElementById(`taskCriteria-${stageId}-${taskId}`)?.value || '';
+                    const taskValue = document.getElementById(`taskValue-${stageId}-${taskId}`)?.value || '';
+                    const taskPhrases = document.getElementById(`taskPhrases-${stageId}-${taskId}`)?.value || '';
+                    
+                    template += `TASK ${taskIndex + 1}\n`;
+                    template += `Task_criteria: ${taskCriteria}\n`;
+                    template += `Task_value: ${taskValue}\n`;
+                    if (taskPhrases) {
+                        template += `Task_approved_phrases: ${taskPhrases}\n`;
+                    }
+                    template += '\n';
+                });
+                
+                template += '\n';
+            });
+            
+            // Followups
+            const followups = document.querySelectorAll('#followupsContainer .task');
+            if (followups.length > 0) {
+                template += "FOLLOWUPS\n\n";
+                followups.forEach((followup, index) => {
+                    const followupId = followup.id.split('-')[1];
+                    const followupCriteria = document.getElementById(`followupCriteria-${followupId}`)?.value || '';
+                    const followupValue = document.getElementById(`followupValue-${followupId}`)?.value || '';
+                    const followupPhrases = document.getElementById(`followupPhrases-${followupId}`)?.value || '';
+                    
+                    template += `FOLLOWUP ${index + 1}\n`;
+                    template += `Task_criteria: ${followupCriteria}\n`;
+                    template += `Task_value: ${followupValue}\n`;
+                    if (followupPhrases) {
+                        template += `Task_approved_phrases: ${followupPhrases}\n`;
+                    }
+                    template += '\n';
+                });
+            }
+            
+            // Показываем результат
+            document.getElementById('outputContent').textContent = template;
+            document.getElementById('outputSection').style.display = 'block';
+            
+            // Прокручиваем к результату
+            document.getElementById('outputSection').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        // Функция копирования
+        function copyToClipboard() {
+            const content = document.getElementById('outputContent').textContent;
+            navigator.clipboard.writeText(content).then(() => {
+                // Показываем уведомление об успешном копировании
+                const btn = document.getElementById('copyBtn');
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                btn.style.background = 'linear-gradient(135deg, var(--success), #059669)';
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = 'linear-gradient(135deg, var(--success), #059669)';
+                }, 2000);
+            }).catch(err => {
+                console.error('Copy error: ', err);
+                alert('Copy failed! Please select text manually.');
+            });
+        }
+
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            // Основные кнопки
+            document.getElementById('addFaqBtn').addEventListener('click', addFAQ);
+            document.getElementById('addStageBtn').addEventListener('click', addStage);
+            document.getElementById('addFollowupBtn').addEventListener('click', addFollowup);
+            document.getElementById('generateBtn').addEventListener('click', generateTemplate);
+            document.getElementById('copyBtn').addEventListener('click', copyToClipboard);
+
+            // Добавляем первый этап и первый FAQ по умолчанию
+            addStage();
+            addFAQ();
+
+            // Инициализация Google Sheets (отключаем кнопку до загрузки API)
+            document.getElementById('generateBtn').disabled = true;
+        });
+
+        // Показать инструкции по настройке
+        function showSetupInstructions() {
+            alert(`
+Для работы с Google Sheets необходимо настроить:
+
+1. Создайте проект в Google Cloud Console
+2. Включите Google Sheets API
+3. Создайте учетные данные (API ключ и OAuth 2.0 Client ID)
+4. Замените значения в GOOGLE_SHEETS_CONFIG:
+   - apiKey: ваш API ключ
+   - clientId: ваш Client ID
+   - spreadsheetId: ID вашей Google Таблицы
+
+5. Создайте лист-образец "FAQ_Template" для автоматического копирования
+
+Подробная инструкция: https://developers.google.com/sheets/api/quickstart/js
+            `);
+        }
+
+        // Показать инструкции при загрузке (можно убрать после настройки)
+        setTimeout(() => {
+            if (GOOGLE_SHEETS_CONFIG.apiKey === 'YOUR_API_KEY') {
+                showSetupInstructions();
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
